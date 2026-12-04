@@ -1,0 +1,8 @@
+{
+  "/jpl": {
+    "target": "https://ssd-api.jpl.nasa.gov",
+    "secure": true,
+    "changeOrigin": true,
+    "pathRewrite": { "^/jpl": "" }
+  }
+}

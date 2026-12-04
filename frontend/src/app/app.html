@@ -1,0 +1,28 @@
+<header class="topbar">
+  <div class="topbar-row">
+    <a class="brand" routerLink="/">Space Explorer</a>
+    <nav class="providers" aria-label="Źródło danych">
+      @for (provider of providers; track provider.id) {
+        <a class="provider" [routerLink]="['/', provider.id]" routerLinkActive="active">{{ provider.name }}</a>
+      }
+    </nav>
+  </div>
+
+  @let provider = activeProvider();
+  <div class="subbar">
+    <nav class="pages" [attr.aria-label]="'Widoki ' + provider.name">
+      @for (page of provider.pages; track page.path) {
+        <a class="page-link" [routerLink]="['/', provider.id, page.path]" routerLinkActive="active">{{ page.label }}</a>
+      }
+    </nav>
+    <p class="provider-meta">
+      {{ provider.description }} ·
+      <code>{{ provider.apiUrl }}</code> ·
+      {{ provider.requiresKey ? 'wymaga klucza' : 'bez klucza' }}
+    </p>
+  </div>
+</header>
+
+<main class="content">
+  <router-outlet />
+</main>

@@ -1,0 +1,122 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Egzoplanety</h1>
+      <p class="page-subtitle">NASA Exoplanet Archive — wszystkie potwierdzone planety poza Układem Słonecznym.</p>
+    </div>
+  </header>
+
+  <app-request-state [loading]="view.loading()" [error]="view.error()">
+    @if (view.data(); as data) {
+      <div class="stats">
+        <app-stat-card label="Potwierdzone planety" [value]="data.stats.totalPlanets | number" />
+        <app-stat-card
+          label="Potencjalnie nadające się do życia"
+          [value]="data.stats.potentiallyHabitable"
+          tone="success"
+          hint="promień 0,5–1,6 Ziemi i temp. 180–310 K"
+        />
+        @if (data.stats.nearest; as nearest) {
+          <app-stat-card
+            label="Najbliższa"
+            [value]="nearest.name"
+            [hint]="(nearest.distanceLightYears | number: '1.2-2') + ' lat świetlnych'"
+          />
+        }
+        <app-stat-card label="Ostatni rok odkryć" [value]="data.stats.latestDiscoveryYear" />
+      </div>
+
+      <div class="insights">
+        <section class="panel section">
+          <h2>Odkrycia w kolejnych latach</h2>
+          <app-bar-chart [bars]="discoveryBars()" label="Liczba odkrytych egzoplanet w kolejnych latach" />
+        </section>
+        <section class="panel section">
+          <h2>Metody odkrycia</h2>
+          <ul class="methods">
+            @for (method of methodShares(); track method.name) {
+              <li>
+                <button type="button" class="method" [class.active]="filters().method === method.name" (click)="update({ method: filters().method === method.name ? '' : method.name })">
+                  <span class="method-name">{{ method.name }}</span>
+                  <span class="method-count tabular">{{ method.count | number }}</span>
+                  <span class="method-bar" [style.width.%]="method.percent"></span>
+                </button>
+              </li>
+            }
+          </ul>
+        </section>
+      </div>
+
+      <div class="filters toolbar">
+        <form class="search" (submit)="search($event, searchInput)">
+          <input #searchInput type="search" [value]="filters().search" placeholder="Planeta lub gwiazda, np. TRAPPIST" aria-label="Szukaj planety" />
+          <button class="button" type="submit">Szukaj</button>
+        </form>
+        <select aria-label="Metoda odkrycia" [value]="filters().method" (change)="update({ method: selectValue($event) })">
+          <option value="">Wszystkie metody</option>
+          @for (method of data.stats.discoveryMethods; track method.name) {
+            <option [value]="method.name">{{ method.name }}</option>
+          }
+        </select>
+        <select aria-label="Sortowanie" [value]="filters().sort" (change)="changeSort($event)">
+          @for (option of sortOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+        <label class="toggle">
+          <input type="checkbox" [checked]="filters().habitableOnly" (change)="update({ habitableOnly: isChecked($event) })" />
+          Tylko potencjalnie nadające się do życia
+        </label>
+      </div>
+
+      <p class="summary tabular">{{ data.totalMatching | number }} planet · strona {{ data.page }} z {{ lastPage() }}</p>
+
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Planeta</th>
+              <th>Gwiazda</th>
+              <th class="numeric">Rok</th>
+              <th>Metoda</th>
+              <th class="numeric">Promień (⊕)</th>
+              <th class="numeric">Masa (⊕)</th>
+              <th class="numeric">Okres (dni)</th>
+              <th class="numeric">Temp. (K)</th>
+              <th class="numeric">Odległość (ly)</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (planet of data.planets; track planet.name) {
+              <tr>
+                <td>
+                  {{ planet.name }}
+                  @if (planet.potentiallyHabitable) {
+                    <span class="badge safe">strefa życia</span>
+                  }
+                </td>
+                <td>{{ planet.hostStar }}</td>
+                <td class="numeric tabular">{{ planet.discoveryYear ?? '—' }}</td>
+                <td>{{ planet.discoveryMethod ?? '—' }}</td>
+                <td class="numeric tabular">{{ planet.radiusEarth === null ? '—' : (planet.radiusEarth | number: '1.2-2') }}</td>
+                <td class="numeric tabular">{{ planet.massEarth === null ? '—' : (planet.massEarth | number: '1.1-1') }}</td>
+                <td class="numeric tabular">{{ planet.orbitalPeriodDays === null ? '—' : (planet.orbitalPeriodDays | number: '1.1-1') }}</td>
+                <td class="numeric tabular">{{ planet.equilibriumTemperatureKelvin === null ? '—' : (planet.equilibriumTemperatureKelvin | number: '1.0-0') }}</td>
+                <td class="numeric tabular">{{ planet.distanceLightYears === null ? '—' : (planet.distanceLightYears | number: '1.1-1') }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td class="empty" colspan="9">Brak planet dla wybranych filtrów.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <nav class="pagination">
+        <button class="button" type="button" [disabled]="filters().page <= 1" (click)="goToPage(filters().page - 1)">← Poprzednia</button>
+        <button class="button" type="button" [disabled]="filters().page >= lastPage()" (click)="goToPage(filters().page + 1)">Następna →</button>
+      </nav>
+    }
+  </app-request-state>
+</section>

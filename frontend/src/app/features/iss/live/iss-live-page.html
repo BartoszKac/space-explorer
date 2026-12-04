@@ -1,0 +1,45 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Międzynarodowa Stacja Kosmiczna na żywo</h1>
+      <p class="page-subtitle">Pozycja co 5 sekund. Linia ciągła — ostatnie 50 minut, przerywana — następne 50 minut.</p>
+    </div>
+    <label class="toggle">
+      <input type="checkbox" [checked]="follow()" (change)="toggleFollow($event)" />
+      Śledź stację
+    </label>
+  </header>
+
+  <app-iss-map [position]="position()" [track]="trackView.data()" [follow]="follow()" />
+
+  <app-request-state [loading]="positionView.loading() && !position()" [error]="position() ? null : positionView.error()">
+    @if (position(); as iss) {
+      <div class="stats">
+        <app-stat-card label="Szerokość geograficzna" [value]="latitudeLabel()" />
+        <app-stat-card label="Długość geograficzna" [value]="longitudeLabel()" />
+        <app-stat-card label="Wysokość" [value]="iss.altitudeKm === null ? '—' : (iss.altitudeKm | number: '1.0-0') + ' km'" />
+        <app-stat-card
+          label="Prędkość"
+          [value]="iss.velocityKmPerHour === null ? '—' : (iss.velocityKmPerHour | number: '1.0-0') + ' km/h'"
+          [hint]="iss.velocityKmPerHour === null ? null : ((iss.velocityKmPerHour / 3600) | number: '1.2-2') + ' km/s'"
+        />
+        <app-stat-card
+          label="Oświetlenie"
+          [value]="iss.inSunlight === null ? '—' : iss.inSunlight ? 'w słońcu' : 'w cieniu Ziemi'"
+          [hint]="iss.inSunlight === false ? 'stacja niewidoczna z ziemi' : null"
+        />
+        <app-stat-card
+          label="Odległość od Warszawy"
+          [value]="(distanceFromWarsaw() | number: '1.0-0') + ' km'"
+          [hint]="iss.footprintKm === null ? null : 'zasięg widoczności ' + (iss.footprintKm | number: '1.0-0') + ' km'"
+        />
+      </div>
+      <p class="footnote">
+        Źródło: {{ iss.source }} · pomiar {{ iss.timestamp | date: 'HH:mm:ss' }} ({{ secondsAgo() }} s temu)
+        @if (positionView.error()) {
+          · <span class="warning">nie udało się odświeżyć, pokazuję ostatnią znaną pozycję</span>
+        }
+      </p>
+    }
+  </app-request-state>
+</section>

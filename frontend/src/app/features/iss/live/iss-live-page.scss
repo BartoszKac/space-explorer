@@ -1,0 +1,22 @@
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  cursor: pointer;
+
+  input {
+    accent-color: var(--accent);
+  }
+}
+
+.footnote {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.warning {
+  color: var(--warning);
+}

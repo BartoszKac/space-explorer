@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: nasa-dashboard
+  config:
+    import: optional:file:./secrets.properties
+
+server:
+  port: 8080
+
+app:
+  http:
+    timeout: 10s
+
+nasa:
+  api-url: https://api.nasa.gov
+  api-key: ${NASA_API_KEY:DEMO_KEY}
+  epic-archive-url: https://epic.gsfc.nasa.gov/archive/natural
+  image-library-url: https://images-api.nasa.gov
+  exoplanet-archive-url: https://exoplanetarchive.ipac.caltech.edu
+  exoplanet-cache-ttl: 24h
+
+noaa:
+  api-url: https://services.swpc.noaa.gov
+  aurora-cache-ttl: 5m
+
+iss:
+  api-url: https://api.wheretheiss.at
+  fallback-api-url: http://api.open-notify.org
+  timeout: 5s
+
+space-devs:
+  api-url: https://ll.thespacedevs.com/2.3.0
+  launches-cache-ttl: 15m
+  astronauts-cache-ttl: 1h

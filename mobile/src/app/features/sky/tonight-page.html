@@ -1,0 +1,122 @@
+<header class="screen-header">
+  <div>
+    <p class="eyebrow">{{ today | date: 'EEEE, d MMMM' }}</p>
+    <h1>Niebo nad: <a routerLink="/settings" class="place">{{ sky.place().name }}</a></h1>
+  </div>
+  <button type="button" class="icon-button" (click)="refresh()" aria-label="Odśwież dane">↻</button>
+</header>
+
+<section class="card score" [class]="scoreTone()" aria-labelledby="score-title">
+  <h2 id="score-title" class="card-label">Wskaźnik nieba na dziś w nocy</h2>
+  @if (sky.score(); as score) {
+    <p class="score-value"><strong>{{ score.value | number: '1.1-1' }}</strong><span>/10</span></p>
+    <p class="verdict">{{ score.verdict }}</p>
+    <dl class="factors">
+      <div>
+        <dt>Bezchmurnie</dt>
+        <dd><span class="meter"><span [style.width.%]="percent(score.clearSky)"></span></span>{{ percent(score.clearSky) }}%</dd>
+      </div>
+      <div>
+        <dt>Zorza</dt>
+        <dd><span class="meter"><span [style.width.%]="percent(score.aurora)"></span></span>{{ percent(score.aurora) }}%</dd>
+      </div>
+      <div>
+        <dt>Przeloty ISS</dt>
+        <dd><span class="meter"><span [style.width.%]="percent(score.iss)"></span></span>{{ sky.visiblePassesTonight().length }}</dd>
+      </div>
+    </dl>
+    <details class="explain">
+      <summary>Jak liczymy?</summary>
+      <p>
+        Wynik = 10 × część bezchmurnego nieba × (0,4 + 0,35 × zorza + 0,25 × ISS). Zorza liczy się w pełni przy szansie 20% albo Kp
+        o 1 wyższym niż potrzebne w Twojej okolicy. ISS — w pełni przy dwóch widocznych przelotach tej nocy. Pełne zachmurzenie daje 0.
+      </p>
+    </details>
+  } @else {
+    <app-request-state [loading]="true" loadingText="Liczę warunki na noc…" />
+  }
+</section>
+
+<section class="card" aria-labelledby="aurora-title">
+  <h2 id="aurora-title" class="card-label">Zorza polarna</h2>
+  <app-request-state [loading]="sky.ovation.loading()" [error]="sky.ovation.error()">
+    @if (sky.aurora(); as aurora) {
+      <div class="headline">
+        <strong class="big">{{ aurora.chance }}%</strong>
+        <p>
+          szansy, że zobaczysz zorzę z wybranego miejsca
+          <span class="muted">· prognoza na {{ aurora.forecastFor | date: 'HH:mm' }}</span>
+        </p>
+      </div>
+      <ul class="facts">
+        <li><span>Nad głową</span><strong>{{ aurora.overhead }}%</strong></li>
+        <li><span>Nisko na północy</span><strong>{{ aurora.onHorizon }}%</strong></li>
+        <li><span>Maks. Kp tej nocy</span><strong>{{ sky.kpMaxTonight() | number: '1.0-1' }}</strong></li>
+        <li><span>Potrzebne Kp tutaj</span><strong>≥ {{ sky.kpNeeded() }}</strong></li>
+      </ul>
+    }
+  </app-request-state>
+  @if (kpBars().length > 0) {
+    <app-mini-bars [bars]="kpBars()" [maxValue]="9" label="Indeks Kp w ciągu nocy" [height]="70" />
+    <p class="legend">
+      <span class="swatch default"></span> spokojnie
+      <span class="swatch warning"></span> burza G1–G2 (Kp 5–6)
+      <span class="swatch danger"></span> silna burza (Kp ≥ 7)
+    </p>
+    <p class="note">Teraz: {{ kpDescription(sky.kpMaxTonight()) }}. Zorzy szukaj na północy, z dala od świateł, najlepiej 22:00–2:00.</p>
+  }
+</section>
+
+<section class="card" aria-labelledby="clouds-title">
+  <h2 id="clouds-title" class="card-label">Chmury</h2>
+  <app-request-state [loading]="sky.night.loading()" [error]="sky.night.error()">
+    @if (sky.night.data(); as night) {
+      <div class="headline">
+        <strong class="big">{{ 100 - night.averageCloudCover | number: '1.0-0' }}%</strong>
+        <p>
+          bezchmurnego nieba średnio tej nocy
+          <span class="muted">· zachód {{ night.sunset | date: 'HH:mm' }}, wschód {{ night.sunrise | date: 'HH:mm' }}</span>
+        </p>
+      </div>
+      @if (night.clearestHour; as clearest) {
+        <p class="note">Najlepsza godzina: <strong>{{ clearest.time | date: 'HH:mm' }}</strong> ({{ clearest.cloudCover }}% chmur).</p>
+      }
+      <app-mini-bars [bars]="cloudBars()" [maxValue]="100" label="Zachmurzenie godzina po godzinie" [height]="70" />
+    }
+  </app-request-state>
+</section>
+
+<section class="card" aria-labelledby="iss-title">
+  <h2 id="iss-title" class="card-label">Widoczne przeloty ISS — 3 dni</h2>
+  <app-request-state [loading]="sky.passes.loading()" [error]="sky.passes.error()" loadingText="Liczę orbitę stacji…">
+    @for (pass of sky.visiblePasses(); track pass.start.getTime()) {
+      <article class="pass">
+        <div class="pass-time">
+          <strong>{{ pass.visibleFrom | date: 'HH:mm' }}</strong>
+          <span>{{ pass.visibleFrom | date: 'EEE d.MM' }}</span>
+        </div>
+        <div class="pass-body">
+          <p>
+            Z: <strong>{{ direction(pass.appearAzimuth) }}</strong> → na: <strong>{{ direction(pass.vanishAzimuth) }}</strong>
+          </p>
+          <p class="muted">
+            maks. {{ pass.maxElevation }}° nad horyzontem · widoczna do {{ pass.visibleTo | date: 'HH:mm' }}
+            @if (pass.magnitude !== null) {
+              · jasność {{ pass.magnitude | number: '1.1-1' }} mag
+            }
+          </p>
+        </div>
+        @if (pass.maxElevation >= 40) {
+          <span class="badge good">wysoko</span>
+        }
+      </article>
+    } @empty {
+      <p class="note">
+        Brak widocznych przelotów w ciągu 3 dni. Stacja przelatuje, ale jest w cieniu Ziemi albo na dworze jest jasno.
+      </p>
+    }
+    <p class="note muted">Stacja wygląda jak bardzo jasna, szybka gwiazda bez migania. Przelot trwa kilka minut.</p>
+  </app-request-state>
+</section>
+
+<p class="sources">Dane: NOAA SWPC (zorza, Kp), Open-Meteo (chmury), CelesTrak (orbita ISS liczona w telefonie).</p>

@@ -1,0 +1,82 @@
+<header class="screen-header">
+  <div>
+    <p class="eyebrow">Najbliższe 12 miesięcy</p>
+    <h1>Asteroidy blisko Ziemi</h1>
+  </div>
+</header>
+
+<app-request-state [loading]="view.loading()" [error]="view.error()" loadingText="Pobieram dane z NASA JPL…">
+  <div class="highlights">
+    @if (next(); as nextApproach) {
+      <a class="card highlight" [routerLink]="['/asteroids', nextApproach.designation]">
+        <span class="card-label">Najbliższy przelot</span>
+        <strong>{{ whenLabel(nextApproach.date) }}</strong>
+        <span>{{ nextApproach.name }} · {{ nextApproach.distanceLunar | number: '1.1-1' }} odl. do Księżyca</span>
+      </a>
+    }
+    @if (closest(); as closestApproach) {
+      <a class="card highlight" [routerLink]="['/asteroids', closestApproach.designation]">
+        <span class="card-label">Najbliżej w tym roku</span>
+        <strong>{{ closestApproach.distanceKm | number: '1.0-0' }} km</strong>
+        <span>{{ closestApproach.name }} · {{ closestApproach.date | date: 'd MMM' }}</span>
+      </a>
+    }
+    @if (largest(); as largestApproach) {
+      <a class="card highlight" [routerLink]="['/asteroids', largestApproach.designation]">
+        <span class="card-label">Największa</span>
+        <strong>{{ likeness(largestApproach) }}</strong>
+        <span>{{ largestApproach.name }} · {{ sizeText(largestApproach) }}</span>
+      </a>
+    }
+    <div class="card highlight">
+      <span class="card-label">Bliżej niż Księżyc</span>
+      <strong>{{ closerThanMoon() }}</strong>
+      <span>z {{ approaches().length }} przelotów w ciągu roku</span>
+    </div>
+  </div>
+
+  <div class="chips" role="radiogroup" aria-label="Filtr">
+    @for (option of filters; track option.id) {
+      <button type="button" role="radio" class="chip" [attr.aria-checked]="filter() === option.id" (click)="filter.set(option.id)">
+        {{ option.label }}
+      </button>
+    }
+  </div>
+
+  @for (group of months(); track group.key) {
+    <section class="month">
+      <h2>{{ group.month | date: 'LLLL yyyy' }}</h2>
+      <ul class="timeline">
+        @for (approach of group.approaches; track approach.designation + approach.date.getTime()) {
+          <li>
+            <a class="approach" [routerLink]="['/asteroids', approach.designation]">
+              <span class="day">
+                <strong>{{ approach.date | date: 'd' }}</strong>
+                <span>{{ approach.date | date: 'HH:mm' }}</span>
+              </span>
+              <span class="body">
+                <span class="name">{{ approach.name }}</span>
+                <span class="meta">{{ likeness(approach) }} · {{ approach.relativeVelocityKmS | number: '1.0-1' }} km/s</span>
+                <span class="distance" aria-hidden="true">
+                  <span class="moon" [style.left.%]="moonPosition"></span>
+                  <span class="dot" [class.close]="approach.distanceLunar < 1" [style.left.%]="distancePosition(approach)"></span>
+                </span>
+              </span>
+              <span class="lunar" [class.close]="approach.distanceLunar < 1">
+                <strong>{{ approach.distanceLunar | number: '1.1-1' }}</strong>
+                <span>LD</span>
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  } @empty {
+    <p class="empty">Brak przelotów dla tego filtra.</p>
+  }
+
+  <p class="footnote">
+    LD — odległość Ziemia–Księżyc (384 400 km). Kreska na pasku to Księżyc, kropka to asteroida (skala do 20 LD). Rozmiar
+    zwykle szacujemy z jasności, więc może się różnić nawet trzykrotnie. Dane: NASA/JPL CNEOS.
+  </p>
+</app-request-state>

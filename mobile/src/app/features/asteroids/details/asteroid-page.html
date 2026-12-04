@@ -1,0 +1,100 @@
+<header class="screen-header">
+  <a routerLink="/asteroids" class="back" aria-label="Wróć do listy">←</a>
+  <div>
+    <p class="eyebrow">Asteroida bliska Ziemi</p>
+    <h1>{{ details.data()?.fullName ?? designation() }}</h1>
+  </div>
+</header>
+
+<app-request-state [loading]="details.loading()" [error]="details.error()" loadingText="Pobieram dane z NASA JPL…">
+  @if (details.data(); as asteroid) {
+    <div class="tags">
+      <span class="badge">{{ orbitClass() }}</span>
+      @if (asteroid.potentiallyHazardous) {
+        <span class="badge danger">⚠ potencjalnie niebezpieczna</span>
+      }
+    </div>
+    @if (asteroid.potentiallyHazardous) {
+      <p class="note">
+        „Potencjalnie niebezpieczna” to klasyfikacja NASA: średnica powyżej ~140 m i orbita zbliżająca się do ziemskiej na mniej niż
+        0,05 au. Nie oznacza, że zmierza w Ziemię.
+      </p>
+    }
+
+    @if (next(); as approach) {
+      <section class="card" aria-labelledby="approach-title">
+        <h2 id="approach-title" class="card-label">Najbliższy przelot</h2>
+        <p class="lead">
+          <strong>{{ approach.date | date: 'd MMMM yyyy, HH:mm' }}</strong>
+        </p>
+        <ul class="facts">
+          <li><span>Odległość</span><strong>{{ approach.distanceKm | number: '1.0-0' }} km</strong></li>
+          <li><span>W odl. do Księżyca</span><strong>{{ approach.distanceLunar | number: '1.1-2' }}×</strong></li>
+          <li><span>Prędkość względem Ziemi</span><strong>{{ approach.relativeVelocityKmS | number: '1.1-1' }} km/s</strong></li>
+          <li><span>To jak z Warszawy do Krakowa w</span><strong>{{ 252 / approach.relativeVelocityKmS | number: '1.0-0' }} s</strong></li>
+        </ul>
+        @if (approaches().length > 1) {
+          <details class="more">
+            <summary>Kolejne przeloty ({{ approaches().length - 1 }})</summary>
+            <ul>
+              @for (later of approaches().slice(1); track later.date.getTime()) {
+                <li>
+                  <span>{{ later.date | date: 'd.MM.yyyy' }}</span>
+                  <span>{{ later.distanceLunar | number: '1.1-1' }} LD</span>
+                </li>
+              }
+            </ul>
+          </details>
+        }
+      </section>
+    } @else if (!approachesView.loading()) {
+      <p class="note">Brak bliskich przelotów do 2100 roku w danych JPL.</p>
+    }
+
+    @if (size(); as estimate) {
+      <section class="card" aria-labelledby="size-title">
+        <h2 id="size-title" class="card-label">Jak duża?</h2>
+        <app-size-comparison [size]="estimate" />
+      </section>
+
+      @if (next(); as approach) {
+        <section class="card" aria-labelledby="impact-title">
+          <h2 id="impact-title" class="card-label">Gdyby uderzyła</h2>
+          <app-impact-card [diameterMeters]="estimate.typicalMeters" [infinityVelocityKmS]="approach.infinityVelocityKmS" />
+        </section>
+      }
+    }
+
+    <section class="card" aria-labelledby="orbit-title">
+      <div class="card-head">
+        <h2 id="orbit-title" class="card-label">Orbita</h2>
+        @if (next()) {
+          <div class="segmented" role="radiogroup" aria-label="Moment na orbicie">
+            <button type="button" role="radio" [attr.aria-checked]="moment() === 'now'" (click)="moment.set('now')">Teraz</button>
+            <button type="button" role="radio" [attr.aria-checked]="moment() === 'approach'" (click)="moment.set('approach')">Przelot</button>
+          </div>
+        }
+      </div>
+      <app-orbit-view [elements]="asteroid.orbit" [julian]="orbitJulian()" [name]="asteroid.shortName" />
+      <p class="legend">
+        <span class="swatch sun"></span> Słońce
+        <span class="swatch earth"></span> Ziemia
+        <span class="swatch asteroid"></span> {{ asteroid.shortName }}
+        <span class="swatch planet"></span> Wenus, Mars
+      </p>
+      <p class="note">Przeciągnij palcem, żeby obrócić, uszczypnij, żeby przybliżyć.</p>
+      <ul class="facts">
+        <li><span>Rok asteroidy</span><strong>{{ asteroid.periodDays ?? 0 | number: '1.0-0' }} dni</strong></li>
+        <li><span>Śr. odległość od Słońca</span><strong>{{ asteroid.orbit.semiMajorAxisAu | number: '1.2-2' }} au</strong></li>
+        <li><span>Mimośród</span><strong>{{ asteroid.orbit.eccentricity | number: '1.2-2' }}</strong></li>
+        <li><span>Nachylenie</span><strong>{{ asteroid.orbit.inclinationDeg | number: '1.1-1' }}°</strong></li>
+        @if (minimumOrbitDistanceLunar() !== null) {
+          <li class="wide">
+            <span>Najmniejsza możliwa odległość orbit (MOID)</span>
+            <strong>{{ minimumOrbitDistanceLunar() | number: '1.1-2' }} odl. do Księżyca</strong>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</app-request-state>

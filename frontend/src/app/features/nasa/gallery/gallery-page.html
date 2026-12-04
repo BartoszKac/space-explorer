@@ -1,0 +1,79 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Galeria NASA</h1>
+      <p class="page-subtitle">NASA Image Library — ponad 140 tys. zdjęć z misji. Szukaj po angielsku.</p>
+    </div>
+    <form class="search" (submit)="search($event, searchInput)">
+      <input #searchInput type="search" [value]="query()" placeholder="np. jupiter" aria-label="Szukaj zdjęć" />
+      <button class="button" type="submit">Szukaj</button>
+    </form>
+  </header>
+
+  <div class="suggestions">
+    @for (suggestion of suggestions; track suggestion) {
+      <button class="chip" type="button" [class.active]="suggestion === query()" (click)="searchFor(suggestion)">
+        {{ suggestion }}
+      </button>
+    }
+  </div>
+
+  <app-request-state [loading]="view.loading()" [error]="view.error()">
+    @if (view.data(); as data) {
+      <p class="summary tabular">
+        {{ data.totalHits | number }} wyników dla „{{ data.query }}” · strona {{ data.page }} z {{ lastPage() }}
+      </p>
+
+      <div class="grid">
+        @for (image of data.images; track image.nasaId) {
+          <button class="card" type="button" (click)="selected.set(image)">
+            <img [src]="image.previewUrl" [alt]="image.title" loading="lazy" />
+            <span class="card-title">{{ image.title }}</span>
+            <span class="card-meta">{{ image.createdAt | date: 'yyyy' }} · {{ image.center }}</span>
+          </button>
+        } @empty {
+          <p class="empty">Nic nie znaleziono. Spróbuj innego hasła.</p>
+        }
+      </div>
+
+      <nav class="pagination">
+        <button class="button" type="button" [disabled]="page() <= 1" (click)="goToPage(page() - 1)">← Poprzednia</button>
+        <button class="button" type="button" [disabled]="page() >= lastPage()" (click)="goToPage(page() + 1)">Następna →</button>
+      </nav>
+    }
+  </app-request-state>
+</section>
+
+@if (selected(); as image) {
+  <div class="overlay" (click)="selected.set(null)">
+    <article class="viewer" role="dialog" aria-modal="true" [attr.aria-label]="image.title" (click)="$event.stopPropagation()">
+      <img [src]="image.fullUrl" [alt]="image.title" />
+      <div class="viewer-body">
+        <header class="viewer-header">
+          <h2>{{ image.title }}</h2>
+          <button class="button" type="button" (click)="selected.set(null)" aria-label="Zamknij">✕</button>
+        </header>
+        <p class="viewer-meta">
+          {{ image.createdAt | date: 'longDate' }}
+          @if (image.center) {
+            · {{ image.center }}
+          }
+          @if (image.author) {
+            · {{ image.author }}
+          }
+          · ID {{ image.nasaId }}
+        </p>
+        @if (image.description) {
+          <p class="viewer-description">{{ image.description }}</p>
+        }
+        @if (image.keywords.length) {
+          <div class="keywords">
+            @for (keyword of image.keywords; track keyword) {
+              <button class="chip" type="button" (click)="selected.set(null); searchFor(keyword)">{{ keyword }}</button>
+            }
+          </div>
+        }
+      </div>
+    </article>
+  </div>
+}

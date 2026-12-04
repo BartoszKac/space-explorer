@@ -1,0 +1,157 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.back {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.2rem;
+  text-decoration: none;
+}
+
+.screen-header {
+  justify-content: flex-start;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lead {
+  margin: 4px 0 0;
+  font-size: 1.1rem;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--surface-raised);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  strong {
+    font-size: 1rem;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.more {
+  margin-top: 12px;
+  font-size: 0.85rem;
+
+  summary {
+    color: var(--accent);
+    cursor: pointer;
+  }
+
+  ul {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+
+  .card-label {
+    margin: 0;
+  }
+}
+
+.segmented {
+  display: flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--surface-raised);
+
+  button {
+    padding: 5px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.78rem;
+
+    &[aria-checked='true'] {
+      background: var(--accent);
+      color: var(--bg);
+    }
+  }
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 10px 0 0;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+
+  &.sun {
+    background: #ffd36e;
+  }
+
+  &.earth {
+    background: #6fb6ff;
+  }
+
+  &.asteroid {
+    background: #ff9f5a;
+  }
+
+  &.planet {
+    background: #5b6478;
+  }
+}
+
+.note {
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}

@@ -1,0 +1,90 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Zorze polarne nad Polską</h1>
+      <p class="page-subtitle">NOAA SWPC — model OVATION, indeks Kp i wiatr słoneczny. Odświeżane co 5 minut.</p>
+    </div>
+  </header>
+
+  <app-request-state [loading]="view.loading()" [error]="view.error()">
+    @if (view.data(); as data) {
+      <div class="hero panel" [class]="'verdict-' + data.poland.verdict.toLowerCase()">
+        <div>
+          <p class="hero-label">Szansa na zorzę w Polsce teraz</p>
+          <p class="hero-value">{{ verdictLabels[data.poland.verdict] }}</p>
+          <p class="hero-hint">
+            Maks. {{ data.poland.maxProbability }}% prawdopodobieństwa zorzy nad głową ·
+            prognoza na {{ data.forecastTime | date: 'HH:mm' }}
+          </p>
+        </div>
+        <ul class="cities">
+          @for (city of data.cities; track city.name) {
+            <li>
+              <span>{{ city.name }}</span>
+              <span class="tabular">{{ city.probability }}%</span>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div class="stats">
+        <app-stat-card
+          label="Indeks Kp teraz"
+          [value]="data.currentKp === null ? '—' : (data.currentKp | number: '1.0-2')"
+          [hint]="describeKp(data.currentKp)"
+        />
+        <app-stat-card
+          label="Maks. Kp w ciągu 24 h"
+          [value]="data.maxPredictedKpNext24h === null ? '—' : (data.maxPredictedKpNext24h | number: '1.0-2')"
+          [hint]="describeKp(data.maxPredictedKpNext24h)"
+        />
+        <app-stat-card
+          label="Wiatr słoneczny"
+          [value]="data.solarWind.speedKmPerSecond === null ? '—' : (data.solarWind.speedKmPerSecond | number: '1.0-0') + ' km/s'"
+          hint="powyżej 500 km/s sprzyja zorzom"
+        />
+        <app-stat-card
+          label="Pole magnetyczne Bz"
+          [value]="data.solarWind.bzNanotesla === null ? '—' : (data.solarWind.bzNanotesla | number: '1.0-1') + ' nT'"
+          [tone]="(data.solarWind.bzNanotesla ?? 0) < 0 ? 'success' : 'default'"
+          [hint]="'Bt ' + (data.solarWind.btNanotesla ?? '—') + ' nT · ujemne Bz otwiera drogę zorzom'"
+        />
+      </div>
+
+      <section class="panel section">
+        <div class="section-header">
+          <h2>Indeks Kp — ostatnie dni i prognoza</h2>
+          <ul class="legend">
+            <li><span class="swatch default"></span>zmierzony</li>
+            <li><span class="swatch muted"></span>prognoza</li>
+            <li><span class="swatch warning"></span>burza G1–G2 (Kp 5–6)</li>
+            <li><span class="swatch danger"></span>burza G3+ (Kp ≥ 7)</li>
+          </ul>
+        </div>
+        <app-bar-chart [bars]="kpBars()" [minScale]="kpScaleMax" [height]="180" label="Indeks Kp co 3 godziny, pomiary i prognoza NOAA" />
+      </section>
+
+      <section class="section">
+        <h2>Skale NOAA teraz</h2>
+        <div class="scales">
+          <div class="scale panel">
+            <span class="badge">{{ data.scales.geomagnetic ?? '—' }}</span>
+            <span>Burze geomagnetyczne</span>
+          </div>
+          <div class="scale panel">
+            <span class="badge">{{ data.scales.solarRadiation ?? '—' }}</span>
+            <span>Promieniowanie słoneczne</span>
+          </div>
+          <div class="scale panel">
+            <span class="badge">{{ data.scales.radioBlackout ?? '—' }}</span>
+            <span>Zaniki łączności radiowej</span>
+          </div>
+        </div>
+      </section>
+
+      <p class="footnote">
+        Obserwacja {{ data.observationTime | date: 'dd.MM.yyyy HH:mm' }}. Skala 0 oznacza brak zjawiska, 5 — zjawisko ekstremalne.
+      </p>
+    }
+  </app-request-state>
+</section>

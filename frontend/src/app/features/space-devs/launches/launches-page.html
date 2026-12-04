@@ -1,0 +1,61 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Starty rakiet</h1>
+      <p class="page-subtitle">Launch Library 2 — najbliższe starty na świecie. Dane odświeżane co 15 minut.</p>
+    </div>
+  </header>
+
+  <app-request-state [loading]="view.loading()" [error]="view.error()">
+    @if (view.data(); as launches) {
+      <div class="stats">
+        @if (next(); as nextLaunch) {
+          <app-stat-card label="Następny start" [value]="countdown(nextLaunch.net, now())" [hint]="nextLaunch.name" />
+        }
+        <app-stat-card label="Zaplanowane starty" [value]="upcoming().length" />
+        <app-stat-card label="Operatorzy" [value]="providersCount()" />
+      </div>
+
+      <div class="launches">
+        @for (launch of launches; track launch.id) {
+          <article class="launch">
+            @if (launch.imageUrl) {
+              <img [src]="launch.imageUrl" [alt]="launch.rocket ?? launch.name" loading="lazy" />
+            }
+            <div class="launch-body">
+              <header class="launch-header">
+                <span class="badge" [class]="launch.statusCode | launchStatusTone">{{ launch.status }}</span>
+                @if (launch.webcastLive) {
+                  <span class="badge danger">● transmisja na żywo</span>
+                }
+              </header>
+              <h2>{{ launch.missionName ?? launch.name }}</h2>
+              <p class="countdown tabular">{{ countdown(launch.net, now()) }}</p>
+              <dl class="facts">
+                <div><dt>Start</dt><dd class="tabular">{{ launch.net | date: 'dd.MM.yyyy HH:mm' }}</dd></div>
+                <div><dt>Rakieta</dt><dd>{{ launch.rocket ?? '—' }}</dd></div>
+                <div><dt>Operator</dt><dd>{{ launch.provider ?? '—' }}</dd></div>
+                <div><dt>Orbita</dt><dd>{{ launch.orbit ?? '—' }}</dd></div>
+                <div><dt>Typ misji</dt><dd>{{ launch.missionType ?? '—' }}</dd></div>
+                @if (launch.probability !== null) {
+                  <div><dt>Szansa pogody</dt><dd class="tabular">{{ launch.probability }}%</dd></div>
+                }
+              </dl>
+              @if (launch.missionDescription) {
+                <p class="description">{{ launch.missionDescription }}</p>
+              }
+              <footer class="launch-footer">
+                <span>{{ flag(launch.countryCode) }} {{ launch.padName }} · {{ launch.location }}</span>
+                @if (launch.mapUrl) {
+                  <a [href]="launch.mapUrl" target="_blank" rel="noopener">mapa</a>
+                }
+              </footer>
+            </div>
+          </article>
+        } @empty {
+          <p class="empty">Brak zaplanowanych startów.</p>
+        }
+      </div>
+    }
+  </app-request-state>
+</section>

@@ -1,0 +1,33 @@
+.back {
+  justify-self: start;
+  font-size: 0.9rem;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.orbit-class {
+  margin: 0 0 16px;
+  color: var(--text-muted);
+}
+
+.orbit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin: 0;
+
+  dt {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-size: 1.05rem;
+    font-weight: 500;
+  }
+}

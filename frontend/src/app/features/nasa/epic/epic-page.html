@@ -1,0 +1,33 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Ziemia z kosmosu</h1>
+      <p class="page-subtitle">EPIC — zdjęcia całej Ziemi z satelity DSCOVR, 1,5 mln km od nas.</p>
+    </div>
+    <div class="filters">
+      <app-date-field label="Data (puste = najnowsze)" [max]="maxDate" [(value)]="date" />
+    </div>
+  </header>
+
+  <app-request-state [loading]="view.loading()" [error]="view.error()">
+    @if (view.data(); as list) {
+      <div class="grid">
+        @for (image of list; track image.identifier) {
+          <figure class="card">
+            <a [href]="image.imageUrl" target="_blank" rel="noopener">
+              <img [src]="image.imageUrl" [alt]="image.caption" loading="lazy" width="1024" height="1024" />
+            </a>
+            <figcaption>
+              <span class="time tabular">{{ image.takenAt | date: 'dd.MM.yyyy HH:mm' }} UTC</span>
+              <span class="coords tabular">
+                {{ image.centroid.lat | number: '1.1-1' }}°, {{ image.centroid.lon | number: '1.1-1' }}°
+              </span>
+            </figcaption>
+          </figure>
+        } @empty {
+          <p class="empty">Brak zdjęć z tego dnia. Wybierz inną datę.</p>
+        }
+      </div>
+    }
+  </app-request-state>
+</section>

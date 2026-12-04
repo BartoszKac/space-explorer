@@ -1,0 +1,68 @@
+<header class="screen-header">
+  <div>
+    <p class="eyebrow">Ustawienia</p>
+    <h1>Gdzie i kiedy powiadamiać</h1>
+  </div>
+</header>
+
+<section class="card" aria-labelledby="place-title">
+  <h2 id="place-title" class="card-label">Miejsce obserwacji</h2>
+  <p class="current">
+    <strong>{{ location.place().name }}</strong>
+    <span>{{ location.place().latitude }}°N, {{ location.place().longitude }}°E</span>
+  </p>
+  <label class="field">
+    <span>Miasto</span>
+    <select (change)="chooseCity($event)">
+      @for (city of cities; track city.name) {
+        <option [value]="city.name" [selected]="city.name === location.place().name">{{ city.name }}</option>
+      }
+    </select>
+  </label>
+  <button type="button" class="button" [disabled]="location.locating()" (click)="location.useDeviceLocation()">
+    {{ location.locating() ? 'Szukam…' : 'Użyj mojej lokalizacji' }}
+  </button>
+  @if (location.error(); as error) {
+    <p class="error">{{ error }}</p>
+  }
+</section>
+
+<section class="card" aria-labelledby="alerts-title">
+  <h2 id="alerts-title" class="card-label">Powiadomienia</h2>
+
+  <label class="switch">
+    <span>
+      <strong>Zorza polarna</strong>
+      <small>Gdy szansa przekroczy próg. Sprawdzamy przy każdym otwarciu aplikacji.</small>
+    </span>
+    <input type="checkbox" role="switch" [checked]="settings().auroraAlerts" (change)="toggle('auroraAlerts', $event)" />
+  </label>
+  <label class="field">
+    <span>Próg szansy: <strong>{{ settings().auroraThreshold }}%</strong></span>
+    <input type="range" min="5" max="50" step="5" [value]="settings().auroraThreshold" (input)="setNumber('auroraThreshold', $event)" />
+  </label>
+
+  <label class="switch">
+    <span>
+      <strong>Przeloty ISS</strong>
+      <small>Tylko widoczne przeloty, zaplanowane na 3 dni do przodu.</small>
+    </span>
+    <input type="checkbox" role="switch" [checked]="settings().issAlerts" (change)="toggle('issAlerts', $event)" />
+  </label>
+  <label class="field">
+    <span>Wyprzedzenie: <strong>{{ settings().issLeadMinutes }} min</strong></span>
+    <input type="range" min="1" max="30" step="1" [value]="settings().issLeadMinutes" (input)="setNumber('issLeadMinutes', $event)" />
+  </label>
+
+  @if (permissionDenied()) {
+    <p class="error">Brak zgody na powiadomienia. Włącz je w ustawieniach telefonu dla aplikacji Nad Głową.</p>
+  }
+</section>
+
+<section class="card about">
+  <h2 class="card-label">O aplikacji</h2>
+  <p>
+    Dane pochodzą z NOAA SWPC, Open-Meteo, CelesTrak i NASA/JPL. Aplikacja nie wymaga konta ani klucza API. Przeloty ISS liczymy w
+    telefonie z orbity stacji.
+  </p>
+</section>

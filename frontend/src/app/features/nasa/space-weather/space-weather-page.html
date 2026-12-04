@@ -1,0 +1,115 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Pogoda kosmiczna</h1>
+      <p class="page-subtitle">DONKI — wyrzuty masy z korony słonecznej (CME) i burze geomagnetyczne (maks. 60 dni).</p>
+    </div>
+    <div class="filters">
+      <app-date-field label="Od" [max]="endDate()" [(value)]="startDate" />
+      <app-date-field label="Do" [min]="startDate()" [max]="maxDate" [(value)]="endDate" />
+    </div>
+  </header>
+
+  <app-request-state [loading]="view.loading()" [error]="view.error()">
+    @if (view.data(); as data) {
+      <div class="stats">
+        <app-stat-card label="Wyrzuty masy (CME)" [value]="data.coronalMassEjections.length" />
+        <app-stat-card
+          label="Najszybszy CME"
+          [value]="data.fastestCmeKmPerSecond ? (data.fastestCmeKmPerSecond | number: '1.0-0') + ' km/s' : '—'"
+        />
+        <app-stat-card
+          label="Burze geomagnetyczne"
+          [value]="data.geomagneticStorms.length"
+          [tone]="data.geomagneticStorms.length ? 'danger' : 'success'"
+        />
+        <app-stat-card
+          label="Najwyższy indeks Kp"
+          [value]="data.strongestKpIndex ? (data.strongestKpIndex | number: '1.0-2') : '—'"
+          hint="Kp ≥ 5 oznacza burzę, ≥ 7 możliwe zorze w Polsce"
+        />
+      </div>
+
+      <section class="section">
+        <h2>Burze geomagnetyczne</h2>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Początek (UTC)</th>
+                <th>Skala NOAA</th>
+                <th class="numeric">Maks. Kp</th>
+                <th class="numeric">Pomiary</th>
+                <th>Szczegóły</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (storm of data.geomagneticStorms; track storm.id) {
+                <tr>
+                  <td class="tabular">{{ storm.startTime | date: 'dd.MM.yyyy HH:mm' : 'UTC' }}</td>
+                  <td><span class="badge" [class.warning]="storm.scale <= 'G2'" [class.danger]="storm.scale > 'G2'">{{ storm.scale }}</span></td>
+                  <td class="numeric tabular">{{ storm.maxKpIndex | number: '1.0-2' }}</td>
+                  <td class="numeric tabular">{{ storm.readings }}</td>
+                  <td><a [href]="storm.link" target="_blank" rel="noopener">DONKI</a></td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td class="empty" colspan="5">Spokojnie — brak burz w tym okresie.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Wyrzuty masy z korony słonecznej</h2>
+        <div class="cme-list">
+          @for (cme of data.coronalMassEjections; track cme.id) {
+            <article class="cme">
+              <header class="cme-header">
+                <span class="tabular">{{ cme.startTime | date: 'dd.MM.yyyy HH:mm' : 'UTC' }} UTC</span>
+                @if (cme.speedKmPerSecond !== null) {
+                  @switch (cme.speedKmPerSecond | cmeSpeedLevel) {
+                    @case ('extreme') {
+                      <span class="badge danger">{{ cme.speedKmPerSecond | number: '1.0-0' }} km/s</span>
+                    }
+                    @case ('fast') {
+                      <span class="badge warning">{{ cme.speedKmPerSecond | number: '1.0-0' }} km/s</span>
+                    }
+                    @default {
+                      <span class="badge">{{ cme.speedKmPerSecond | number: '1.0-0' }} km/s</span>
+                    }
+                  }
+                }
+              </header>
+              <dl class="cme-facts tabular">
+                @if (cme.halfAngleDegrees !== null) {
+                  <div><dt>Kąt rozwarcia</dt><dd>{{ cme.halfAngleDegrees }}°</dd></div>
+                }
+                @if (cme.latitude !== null && cme.longitude !== null) {
+                  <div><dt>Kierunek</dt><dd>{{ cme.latitude }}°, {{ cme.longitude }}°</dd></div>
+                }
+                @if (cme.type) {
+                  <div><dt>Typ</dt><dd>{{ cme.type }}</dd></div>
+                }
+                @if (cme.sourceLocation) {
+                  <div><dt>Źródło</dt><dd>{{ cme.sourceLocation }}</dd></div>
+                }
+              </dl>
+              @if (cme.note) {
+                <p class="cme-note">{{ cme.note }}</p>
+              }
+              <footer class="cme-footer">
+                <span>{{ cme.instruments.join(', ') }}</span>
+                <a [href]="cme.link" target="_blank" rel="noopener">DONKI</a>
+              </footer>
+            </article>
+          } @empty {
+            <p class="empty">Brak wyrzutów masy w tym okresie.</p>
+          }
+        </div>
+      </section>
+    }
+  </app-request-state>
+</section>

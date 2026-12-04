@@ -1,0 +1,85 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Asteroidy blisko Ziemi</h1>
+      <p class="page-subtitle">NeoWs — obiekty przelatujące obok Ziemi w wybranym okresie (maks. 7 dni). Kliknij nazwę, by zobaczyć orbitę.</p>
+    </div>
+    <div class="filters">
+      <app-date-field label="Od" [(value)]="startDate" />
+      <app-date-field label="Do" [min]="startDate()" [(value)]="endDate" />
+    </div>
+  </header>
+
+  <app-request-state [loading]="view.loading()" [error]="view.error()">
+    @if (view.data(); as data) {
+      <div class="stats">
+        <app-stat-card label="Wszystkie" [value]="data.total" />
+        <app-stat-card label="Potencjalnie groźne" [value]="data.hazardousCount" tone="danger" />
+        @if (data.closest; as closest) {
+          <app-stat-card
+            label="Najbliższy przelot"
+            [value]="(closest.missDistanceLunar | number: '1.1-1') + ' LD'"
+            [hint]="closest.name + ' · ' + (closest.missDistanceKm | number: '1.0-0') + ' km'"
+          />
+        }
+        @if (data.fastest; as fastest) {
+          <app-stat-card
+            label="Najszybsza"
+            [value]="(fastest.velocityKmPerHour | number: '1.0-0') + ' km/h'"
+            [hint]="fastest.name"
+          />
+        }
+        @if (data.largest; as largest) {
+          <app-stat-card
+            label="Największa"
+            [value]="'do ' + (largest.maxDiameterMeters | number: '1.0-0') + ' m'"
+            [hint]="largest.name"
+          />
+        }
+      </div>
+
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Nazwa</th>
+              <th>Przelot</th>
+              <th class="numeric">Średnica (m)</th>
+              <th class="numeric">Jasność (H)</th>
+              <th class="numeric">Prędkość (km/h)</th>
+              <th class="numeric">Odległość (km)</th>
+              <th class="numeric">Odległość (LD)</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (asteroid of data.asteroids; track asteroid.id) {
+              <tr>
+                <td><a [routerLink]="['/nasa/asteroids', asteroid.id]">{{ asteroid.name }}</a></td>
+                <td class="tabular">{{ asteroid.approachDate | date: 'dd.MM.yyyy' }}</td>
+                <td class="numeric tabular">
+                  {{ asteroid.minDiameterMeters | number: '1.0-0' }}–{{ asteroid.maxDiameterMeters | number: '1.0-0' }}
+                </td>
+                <td class="numeric tabular">{{ asteroid.absoluteMagnitude | number: '1.1-1' }}</td>
+                <td class="numeric tabular">{{ asteroid.velocityKmPerHour | number: '1.0-0' }}</td>
+                <td class="numeric tabular">{{ asteroid.missDistanceKm | number: '1.0-0' }}</td>
+                <td class="numeric tabular">{{ asteroid.missDistanceLunar | number: '1.1-1' }}</td>
+                <td>
+                  @if (asteroid.hazardous) {
+                    <span class="badge danger">groźna</span>
+                  } @else {
+                    <span class="badge safe">bezpieczna</span>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td class="empty" colspan="8">Brak asteroid w tym okresie.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </app-request-state>
+</section>

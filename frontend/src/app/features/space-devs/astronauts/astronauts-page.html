@@ -1,0 +1,64 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Ludzie w kosmosie</h1>
+      <p class="page-subtitle">Launch Library 2 — wszyscy, którzy są teraz na orbicie.</p>
+    </div>
+  </header>
+
+  <app-request-state [loading]="view.loading()" [error]="view.error()">
+    @if (view.data(); as astronauts) {
+      <div class="stats">
+        <app-stat-card label="Na orbicie teraz" [value]="astronauts.length" />
+        @if (mostExperienced(); as veteran) {
+          <app-stat-card
+            label="Najdłużej w kosmosie łącznie"
+            [value]="(veteran.daysInSpace | number) + ' dni'"
+            [hint]="veteran.name"
+          />
+        }
+        <div class="agencies panel">
+          <span class="agencies-label">Agencje</span>
+          <div class="agencies-list">
+            @for (agency of agencies(); track agency.name) {
+              <span class="badge">{{ agency.name }} · {{ agency.count }}</span>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="crew">
+        @for (astronaut of astronauts; track astronaut.id) {
+          <article class="person">
+            @if (astronaut.imageUrl) {
+              <img [src]="astronaut.imageUrl" [alt]="astronaut.name" loading="lazy" />
+            }
+            <div class="person-body">
+              <h2>{{ astronaut.name }}</h2>
+              <p class="origin">{{ flag(astronaut.countryCode) }} {{ astronaut.nationality }} · {{ astronaut.agencyAbbrev ?? astronaut.agency }}</p>
+              <dl class="facts tabular">
+                @if (astronaut.currentMissionLaunch) {
+                  <div><dt>Na orbicie od</dt><dd>{{ daysSince(astronaut.currentMissionLaunch, now()) }} dni</dd></div>
+                }
+                <div><dt>Łącznie w kosmosie</dt><dd>{{ astronaut.daysInSpace | number }} dni</dd></div>
+                <div><dt>Spacery kosmiczne</dt><dd>{{ astronaut.evaHours | number: '1.0-1' }} h</dd></div>
+                @if (astronaut.age) {
+                  <div><dt>Wiek</dt><dd>{{ astronaut.age }}</dd></div>
+                }
+                @if (astronaut.firstFlight) {
+                  <div><dt>Pierwszy lot</dt><dd>{{ astronaut.firstFlight | date: 'yyyy' }}</dd></div>
+                }
+              </dl>
+              @if (astronaut.bio) {
+                <p class="bio">{{ astronaut.bio }}</p>
+              }
+              @if (astronaut.wikiUrl) {
+                <a [href]="astronaut.wikiUrl" target="_blank" rel="noopener">Wikipedia</a>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </app-request-state>
+</section>

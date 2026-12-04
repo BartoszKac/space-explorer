@@ -1,0 +1,40 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Astronomiczne zdjęcie dnia</h1>
+      <p class="page-subtitle">APOD — codziennie inne zdjęcie kosmosu z opisem astronoma.</p>
+    </div>
+    <div class="filters">
+      <app-date-field label="Data (puste = dzisiaj)" [min]="minDate" [max]="maxDate" [(value)]="date" />
+    </div>
+  </header>
+
+  <app-request-state [loading]="view.loading()" [error]="view.error()">
+    @if (view.data(); as picture) {
+      <article class="apod">
+        <div class="media">
+          @switch (picture.mediaType) {
+            @case ('image') {
+              <a [href]="picture.hdUrl ?? picture.url" target="_blank" rel="noopener">
+                <img [src]="picture.url" [alt]="picture.title" />
+              </a>
+            }
+            @default {
+              <a class="media-link" [href]="picture.url" target="_blank" rel="noopener">Otwórz materiał w nowej karcie</a>
+            }
+          }
+        </div>
+        <div class="details">
+          <p class="meta">
+            {{ picture.date | date: 'longDate' }}
+            @if (picture.copyright) {
+              · © {{ picture.copyright }}
+            }
+          </p>
+          <h2>{{ picture.title }}</h2>
+          <p class="explanation">{{ picture.explanation }}</p>
+        </div>
+      </article>
+    }
+  </app-request-state>
+</section>
